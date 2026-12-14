@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent  # the backend/ folder (holds .env)
 
 
 class Settings(BaseSettings):
@@ -35,7 +35,9 @@ class Settings(BaseSettings):
     tts_concurrency: int = 2  # parallel TTS calls when building prompts; plans limit concurrent requests
 
     http_timeout_s: float = 10.0
-    allowed_origins: list[str] = ["http://localhost:8000", "http://127.0.0.1:8000"]
+    # Sites allowed to call this API: the front-end's address. Defaults cover the local front-end
+    # (python -m http.server 5500). In production set ALLOWED_ORIGINS to the static site's URL.
+    allowed_origins: list[str] = ["http://localhost:5500", "http://127.0.0.1:5500"]
     session_ttl_s: int = 30 * 60
     pregenerate_prompts: bool = True  # load saved prompt audio at startup; generate only what's missing
     prompt_audio_dir: Path = ROOT / "server" / "prompt_audio"

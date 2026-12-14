@@ -1,9 +1,10 @@
 """Generate the saved audio for every fixed prompt, so servers start without spending TTS credits.
 
+    cd backend
     python -m server.build_prompts            # generate only what's missing
     python -m server.build_prompts --prune    # also delete clips no longer used (old text or voice)
 
-Then commit server/prompt_audio/. Run again after changing a prompt, the voice or the model:
+Then commit backend/server/prompt_audio/. Run again after changing a prompt, the voice or the model:
 only the changed clips are generated. Fixed prompts only; user answers are never saved.
 """
 

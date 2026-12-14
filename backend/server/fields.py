@@ -1,6 +1,6 @@
 """Mock e-Shram field config: prompts, short names and spoken aliases per language.
 
-The page's JSON config (demo/index.html) is the source of truth for ids, types, labels and
+The page's JSON config (frontend/index.html) is the source of truth for ids, types, labels and
 options; tests/test_fields.py checks the two stay in step.
 
 Native-language text here was written for the demo and still needs a check by a native speaker

@@ -50,24 +50,45 @@ Browser                          FastAPI server                     Bhashini
 
 Each turn works like this. The widget records a 16 kHz mono WAV clip and sends it to the server. The server runs ASR, then normalises and checks the value. It returns the value together with the next question as audio. The server generates the audio for every question in all three languages at startup, so each turn stays under 3 seconds.
 
+The full workflow, from tapping the mic to submitting, is drawn in [doc/workflow.md](doc/workflow.md).
+
 **Bhashini keys stay on the server only.** The browser script never sees them.
 
 ## Repository layout
 
+The project has two parts that are deployed separately: a static **front-end** (the page and the widget, served by any static host) and a **back-end** API (FastAPI, holds the speech-service keys). The browser loads the page from the front-end and calls the back-end across origins.
+
 ```
-server/
-  main.py            FastAPI app, routes, static files, CORS
-  config.py          settings from .env
-  bhashini/
-    client.py        config + compute calls, cached per task and language
-    fixtures/        recorded API responses for mock mode
-  session.py         in-memory session state (no database)
-  normalise/         name, date, phone, pin, dropdown
-  fields.py          mock e-Shram field config
-widget/voice-form.js the embeddable script (vanilla JS, no build step, < 50 KB)
-demo/index.html      mock e-Shram page that includes the widget
-benchmark/           run.py, expected.csv, results/ (audio clips are not committed)
-tests/               pytest, mirrors server/
+frontend/                 static files only: no dependencies, no build step
+  index.html              mock e-Shram page that includes the widget
+  widget/
+    voice-form.js         the embeddable script (vanilla JS, ES2017, < 50 KB)
+
+backend/                  the voice API (Python 3.11+)
+  requirements.txt        runtime dependencies (what the deployed API installs)
+  requirements-dev.txt    + test tools, for local development
+  pyproject.toml          pytest settings
+  .env.example            settings template; copy to backend/.env
+  server/
+    main.py               FastAPI app, API routes, CORS
+    config.py             settings from backend/.env
+    bhashini/
+      client.py           Bhashini config + compute calls, cached per task and language
+      fixtures/           recorded API responses for mock mode
+    elevenlabs.py         stand-in speech provider until Bhashini access arrives
+    session.py            in-memory session state (no database)
+    prompts.py            fixed spoken prompts per language, TTS cache
+    audio_cache.py        saved audio of the fixed prompts
+    build_prompts.py      generates that audio once: python -m server.build_prompts
+    prompt_audio/         the saved prompt audio (committed; no user data)
+    interpret.py          transcript -> field value, shared by the API and the benchmark
+    normalise/            name, date, phone, pin, dropdown, numbers, romanise
+    fields.py             mock e-Shram prompts, short names and spoken aliases
+    models.py             request and response models
+  benchmark/              run.py, expected.csv, results/ (audio clips are not committed)
+  tests/                  pytest, mirrors server/
+
+doc/                      PRD, project brief, workflow diagram
 ```
 
 ## Getting started
@@ -77,11 +98,14 @@ tests/               pytest, mirrors server/
 ```bash
 python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+cd backend
+pip install -r requirements-dev.txt
 cp .env.example .env               # Windows: copy .env.example .env
 ```
 
-Edit `.env`:
+The front-end has no dependencies to install.
+
+Edit `backend/.env`:
 
 ```ini
 BHASHINI_USER_ID=
@@ -90,12 +114,19 @@ BHASHINI_PIPELINE_ID=64392f96daac500b55c543cd
 BHASHINI_MOCK=0        # set to 1 to use recorded responses instead of the live API
 ```
 
-Run:
+Run the two parts in two terminals:
 
 ```bash
+# terminal 1: back-end API on http://localhost:8000
+cd backend
 uvicorn server.main:app --reload
-# open http://localhost:8000/demo/
+
+# terminal 2: front-end on http://localhost:5500
+python -m http.server 5500 --directory frontend
+# open http://localhost:5500/
 ```
+
+The page finds the API through the widget's `data-server` attribute in `frontend/index.html` (`http://localhost:8000` locally). The API only accepts calls from the sites listed in `ALLOWED_ORIGINS` (the local front-end by default).
 
 Chrome needs a secure context to use the microphone. `localhost` counts as one. On any other host, serve the page over HTTPS.
 
@@ -105,8 +136,8 @@ Add one script tag and a config. The config names each field, says what type it 
 
 ```html
 <script
-  src="https://your-server.example/widget/voice-form.js"
-  data-server="https://your-server.example"
+  src="https://your-frontend.example/widget/voice-form.js"
+  data-server="https://your-api.example"
   data-config="#voice-form-config"
   defer></script>
 
@@ -131,6 +162,7 @@ _Pending: the final attribute and config names will be confirmed once `voice-for
 ## Testing and benchmark
 
 ```bash
+cd backend
 pytest                       # unit tests; no network, uses fixtures
 python benchmark/run.py      # accuracy per language and field type
 ```

@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 2000" width="1100" height="2000" role="img" aria-labelledby="t d">
+  <title id="t">Voice form workflow</title>
+  <desc id="d">How one person fills the mock e-Shram form by voice: start and consent, choosing the language, filling each field, and read-back before submit.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a5560"/>
+    </marker>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", system-ui, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Tamil", sans-serif; font-size: 15px; fill: #1b1f24; }
+      .c { text-anchor: middle; }
+      .r { text-anchor: end; }
+      .b { font-weight: 700; }
+      .s { font-size: 13.5px; fill: #3d4650; }
+      .phase { font-size: 16px; font-weight: 700; fill: #33404d; }
+      .lbl { font-size: 13px; fill: #33404d; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
+      .w { fill: #ffffff; }
+      .box { fill: #ffffff; stroke: #7a8794; stroke-width: 1.5; }
+      .start { fill: #0b5cad; }
+      .lang { fill: #e3eefa; stroke: #0b5cad; stroke-width: 1.5; }
+      .dec { fill: #fff6d8; stroke: #b8860b; stroke-width: 1.5; }
+      .exit { fill: #eef0f2; stroke: #8a939c; stroke-width: 1.5; }
+      .done { fill: #e6f4ea; stroke: #2e7d32; stroke-width: 2; }
+      .err { fill: #fdecea; stroke: #b3261e; stroke-width: 1.5; stroke-dasharray: 6 4; }
+      .e { fill: none; stroke: #4a5560; stroke-width: 1.6; marker-end: url(#arrow); }
+      .e-err { fill: none; stroke: #b3261e; stroke-width: 1.6; stroke-dasharray: 6 4; marker-end: url(#arrow-red); }
+    </style>
+  </defs>
+
+  <rect width="1100" height="2000" fill="#ffffff"/>
+
+  <!-- ============ phase bands ============ -->
+  <rect x="10" y="20" width="1080" height="500" rx="14" fill="#f4f7fb"/>
+  <text x="28" y="48" class="phase">1 · Start and consent</text>
+  <rect x="10" y="540" width="1080" height="500" rx="14" fill="#f6f4fa"/>
+  <text x="28" y="568" class="phase">2 · Language</text>
+  <rect x="10" y="1060" width="1080" height="580" rx="14" fill="#f2f8f3"/>
+  <text x="28" y="1088" class="phase">3 · Each field in the config (Aadhaar is never one)</text>
+  <rect x="10" y="1660" width="1080" height="330" rx="14" fill="#fbf6ef"/>
+  <text x="28" y="1688" class="phase">4 · Read-back and submit</text>
+
+  <!-- ============ key ============ -->
+  <text x="800" y="62" class="b s">Key</text>
+  <rect x="800" y="74" width="36" height="20" rx="10" class="start"/>
+  <text x="848" y="89" class="s">start</text>
+  <rect x="800" y="104" width="36" height="20" rx="4" class="box"/>
+  <text x="848" y="119" class="s">step</text>
+  <polygon points="818,132 838,144 818,156 798,144" class="dec"/>
+  <text x="848" y="149" class="s">decision</text>
+  <rect x="800" y="164" width="36" height="20" rx="10" class="exit"/>
+  <text x="848" y="179" class="s">voice ends, form works as normal</text>
+  <rect x="800" y="194" width="36" height="20" rx="10" class="done"/>
+  <text x="848" y="209" class="s">done</text>
+  <rect x="800" y="224" width="36" height="20" rx="4" class="err"/>
+  <text x="848" y="239" class="s">failure path</text>
+
+  <!-- ============ 1 · start and consent ============ -->
+  <rect x="370" y="60" width="260" height="44" rx="22" class="box"/>
+  <text x="500" y="87" class="c">Page loads</text>
+
+  <rect x="270" y="130" width="460" height="70" rx="10" class="box"/>
+  <text x="500" y="160" class="c">Widget reads the page's config; mic button appears</text>
+  <text x="500" y="180" class="c s">label rotates: बोलिए · మాట్లాడండి · பேசுங்கள் · Speak</text>
+
+  <rect x="370" y="230" width="260" height="44" rx="22" class="start"/>
+  <text x="500" y="257" class="c b w">User taps the mic</text>
+
+  <rect x="340" y="300" width="320" height="92" rx="10" class="box"/>
+  <text x="500" y="321" class="c b">Guess the first language</text>
+  <text x="500" y="341" class="c s">1. device language settings</text>
+  <text x="500" y="361" class="c s">2. region set by the site</text>
+  <text x="500" y="381" class="c s">3. Hindi</text>
+
+  <rect x="310" y="420" width="380" height="80" rx="10" class="box"/>
+  <text x="500" y="445" class="c b">Consent notice, spoken and on screen</text>
+  <text x="500" y="465" class="c s">buttons: ✓ Yes · ✗ No · the other languages,</text>
+  <text x="500" y="485" class="c s">each named in its own script</text>
+
+  <!-- language switch: loop on the consent box -->
+  <path d="M310,440 H262 V480 H306" class="e"/>
+  <text x="250" y="446" class="r lbl">taps another language:</text>
+  <text x="250" y="464" class="r lbl">notice replays in it, and it</text>
+  <text x="250" y="482" class="r lbl">becomes the session language</text>
+
+  <path d="M500,104 V128" class="e"/>
+  <path d="M500,200 V228" class="e"/>
+  <path d="M500,274 V298" class="e"/>
+  <path d="M500,392 V418" class="e"/>
+
+  <!-- No: voice ends -->
+  <path d="M690,460 H925 V562" class="e"/>
+  <text x="720" y="452" class="lbl">No</text>
+
+  <!-- ============ 2 · language ============ -->
+  <rect x="800" y="566" width="250" height="64" rx="32" class="exit"/>
+  <text x="925" y="593" class="c b">Voice ends</text>
+  <text x="925" y="613" class="c s">the normal form keeps working</text>
+
+  <path d="M500,500 V556" class="e"/>
+  <text x="512" y="532" class="lbl">Yes</text>
+
+  <polygon points="500,558 610,598 500,638 390,598" class="dec"/>
+  <text x="500" y="603" class="c">Mic allowed?</text>
+  <path d="M610,598 H796" class="e"/>
+  <text x="703" y="590" class="c lbl">denied</text>
+
+  <path d="M500,638 V672" class="e"/>
+  <text x="512" y="661" class="lbl">granted</text>
+
+  <polygon points="500,674 630,720 500,766 370,720" class="dec"/>
+  <text x="500" y="715" class="c">Language chosen</text>
+  <text x="500" y="735" class="c">by a tap?</text>
+
+  <path d="M630,720 H750 V1002 H634" class="e"/>
+  <text x="664" y="712" class="lbl">yes</text>
+
+  <path d="M500,766 V790" class="e"/>
+  <text x="512" y="783" class="lbl">no</text>
+
+  <rect x="320" y="792" width="360" height="60" rx="10" class="box"/>
+  <text x="500" y="817" class="c">‘Say anything in your language’</text>
+  <text x="500" y="837" class="c s">record, then detect the language</text>
+
+  <path d="M500,852 V876" class="e"/>
+
+  <rect x="320" y="878" width="360" height="60" rx="10" class="box"/>
+  <text x="500" y="903" class="c">Confirm aloud, e.g. ‘I will speak</text>
+  <text x="500" y="923" class="c">in Telugu. Is that right?’</text>
+
+  <path d="M320,908 H274" class="e"/>
+  <text x="297" y="899" class="c lbl">no</text>
+
+  <rect x="40" y="862" width="230" height="92" rx="10" class="box"/>
+  <text x="155" y="883" class="c s">Not confirmed:</text>
+  <text x="155" y="903" class="c s">try the next guess,</text>
+  <text x="155" y="923" class="c s">then language buttons,</text>
+  <text x="155" y="943" class="c s">each in its own script</text>
+
+  <path d="M500,938 V978" class="e"/>
+  <text x="512" y="963" class="lbl">yes</text>
+  <path d="M155,954 V1002 H366" class="e"/>
+
+  <rect x="370" y="980" width="260" height="44" rx="22" class="lang"/>
+  <text x="500" y="1007" class="c b">Session language set</text>
+
+  <!-- failure path, any step -->
+  <rect x="800" y="690" width="250" height="100" rx="10" class="err"/>
+  <text x="925" y="715" class="c s">At any step, if the speech</text>
+  <text x="925" y="735" class="c s">service is down: apology in</text>
+  <text x="925" y="755" class="c s">the user's language, then</text>
+  <text x="925" y="775" class="c s">back to the normal form</text>
+  <path d="M925,690 V634" class="e-err"/>
+
+  <!-- ============ 3 · each field ============ -->
+  <path d="M500,1024 V1098" class="e"/>
+
+  <rect x="330" y="1100" width="340" height="60" rx="10" class="box"/>
+  <text x="500" y="1125" class="c">Ask the question aloud</text>
+  <text x="500" y="1145" class="c s">saved audio, no API call</text>
+
+  <path d="M500,1160 V1184" class="e"/>
+
+  <rect x="330" y="1186" width="340" height="44" rx="10" class="box"/>
+  <text x="500" y="1213" class="c">Listen · 16 kHz mono WAV</text>
+
+  <path d="M500,1230 V1254" class="e"/>
+
+  <rect x="310" y="1256" width="380" height="60" rx="10" class="box"/>
+  <text x="500" y="1281" class="c">Speech to text, then normalise</text>
+  <text x="500" y="1301" class="c s">name · date · phone · PIN · dropdown</text>
+
+  <path d="M500,1316 V1344" class="e"/>
+
+  <polygon points="500,1346 600,1386 500,1426 400,1386" class="dec"/>
+  <text x="500" y="1391" class="c">Valid value?</text>
+
+  <!-- first miss: ask again -->
+  <path d="M400,1386 H274" class="e"/>
+  <text x="337" y="1377" class="c lbl">no, 1st time</text>
+  <rect x="60" y="1356" width="210" height="60" rx="10" class="box"/>
+  <text x="165" y="1381" class="c">‘Please say it again’</text>
+  <text x="165" y="1401" class="c s">(one more try)</text>
+  <path d="M165,1356 V1208 H326" class="e"/>
+
+  <!-- second miss: skip -->
+  <path d="M600,1386 H796" class="e"/>
+  <text x="698" y="1377" class="c lbl">no, 2nd time</text>
+  <rect x="800" y="1356" width="250" height="60" rx="10" class="exit"/>
+  <text x="925" y="1381" class="c">Skip the field</text>
+  <text x="925" y="1401" class="c s">(operator fills it later)</text>
+
+  <path d="M500,1426 V1454" class="e"/>
+  <text x="512" y="1445" class="lbl">yes</text>
+
+  <rect x="310" y="1456" width="380" height="60" rx="10" class="box"/>
+  <text x="500" y="1481" class="c">Fill the real form field</text>
+  <text x="500" y="1501" class="c s">set .value, fire input + change</text>
+
+  <path d="M500,1516 V1540" class="e"/>
+  <path d="M925,1416 V1580 H604" class="e"/>
+
+  <polygon points="500,1542 600,1580 500,1618 400,1580" class="dec"/>
+  <text x="500" y="1585" class="c">More fields?</text>
+
+  <path d="M400,1580 H30 V1130 H326" class="e"/>
+  <text x="372" y="1571" class="c lbl">yes</text>
+
+  <!-- ============ 4 · read-back ============ -->
+  <path d="M500,1618 V1698" class="e"/>
+  <text x="512" y="1650" class="lbl">no</text>
+
+  <rect x="310" y="1700" width="380" height="60" rx="10" class="box"/>
+  <text x="500" y="1725" class="c">Read back every answer aloud</text>
+  <text x="500" y="1745" class="c s">and list them on screen</text>
+
+  <path d="M500,1760 V1784" class="e"/>
+
+  <polygon points="500,1786 630,1830 500,1874 370,1830" class="dec"/>
+  <text x="500" y="1825" class="c">User says</text>
+  <text x="500" y="1845" class="c">or taps</text>
+
+  <!-- change a field -->
+  <path d="M630,1830 H796" class="e"/>
+  <text x="713" y="1821" class="c lbl">names a field</text>
+  <rect x="800" y="1800" width="250" height="60" rx="10" class="box"/>
+  <text x="925" y="1825" class="c">Ask that one field again</text>
+  <text x="925" y="1845" class="c s">(same steps as above)</text>
+  <path d="M925,1800 V1730 H694" class="e"/>
+
+  <!-- unclear -->
+  <path d="M370,1830 H180 V1730 H306" class="e"/>
+  <text x="275" y="1850" class="c lbl">unclear: asks again</text>
+
+  <path d="M500,1874 V1908" class="e"/>
+  <text x="512" y="1896" class="lbl">‘correct’</text>
+
+  <rect x="300" y="1910" width="400" height="56" rx="28" class="done"/>
+  <text x="500" y="1933" class="c b">Submit unlocked</text>
+  <text x="500" y="1953" class="c s">session ends; nothing is kept</text>
+</svg>

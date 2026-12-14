@@ -1,4 +1,5 @@
-"""FastAPI app: API routes, static widget and demo page, CORS.
+"""FastAPI app: the voice API only. The page and the widget are static files in ../frontend,
+served by a static host; the browser calls this API across origins (CORS: ALLOWED_ORIGINS).
 
 Logs carry field ids and statuses only: never audio, transcripts or field values.
 """
@@ -12,12 +13,11 @@ from typing import Annotated, AsyncIterator
 
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, RedirectResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
 
 from server.audio_cache import AudioCache
 from server.bhashini import BhashiniError, SpeechClient, make_client
-from server.config import ROOT, Settings, get_settings
+from server.config import Settings, get_settings
 from server.fields import MOCK_ESHRAM_FIELDS, enrich
 from server.interpret import interpret, prepare_language, speakable, which_field, yes_no
 from server.models import (
@@ -219,15 +219,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         return ReadbackAnswerOut(
             status="unclear", transcript=transcript, speech=await prompts.say("readback_confirm", s.lang)
         )
-
-    # ------------------------------------------------------------ static files
-
-    app.mount("/widget", StaticFiles(directory=ROOT / "widget"), name="widget")
-    app.mount("/demo", StaticFiles(directory=ROOT / "demo", html=True), name="demo")
-
-    @app.get("/", include_in_schema=False)
-    async def root() -> RedirectResponse:
-        return RedirectResponse("/demo/")
 
     return app
 

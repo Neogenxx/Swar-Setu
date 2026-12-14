@@ -23,9 +23,18 @@ def test_health_names_provider(api: TestClient) -> None:
     assert api.get("/health").json() == {"ok": True, "provider": "mock"}
 
 
-def test_demo_and_widget_are_served(api: TestClient) -> None:
-    assert "MOCK" in api.get("/demo/").text
-    assert api.get("/widget/voice-form.js").status_code == 200
+def test_front_end_origin_may_call_the_api(api: TestClient) -> None:
+    """The page lives on another site (the static front-end), so CORS must allow it, and only it."""
+    allowed = {"Origin": "http://localhost:5500", "Access-Control-Request-Method": "POST",
+               "Access-Control-Request-Headers": "content-type"}
+    r = api.options("/api/sessions", headers=allowed)
+    assert r.headers.get("access-control-allow-origin") == "http://localhost:5500"
+    other = api.options("/api/sessions", headers={**allowed, "Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in other.headers
+
+
+def test_api_does_not_serve_the_page(api: TestClient) -> None:
+    assert api.get("/demo/").status_code == 404
 
 
 def test_full_session(api: TestClient, speech: MockBhashiniClient, wav: str) -> None:

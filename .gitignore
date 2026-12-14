@@ -1,5 +1,4 @@
-# Local working notes, not published
-CLAUDE.md
+
 
 # Secrets: Bhashini keys live only in .env
 .env
@@ -25,15 +24,15 @@ htmlcov/
 .ruff_cache/
 
 # Benchmark audio: volunteer recordings are never committed
-benchmark/clips/
+backend/benchmark/clips/
 
 # Audio files anywhere (no recordings in git)
 *.wav
 *.webm
 *.mp3
 # Exception: generated audio of the FIXED prompts (questions, consent; no user data) is committed,
-# so a deployed server starts without spending TTS credits. Built by: python -m server.build_prompts
-!server/prompt_audio/*.wav
+# so a deployed server starts without spending TTS credits. Built by (in backend/): python -m server.build_prompts
+!backend/server/prompt_audio/*.wav
 
 # Logs
 *.log

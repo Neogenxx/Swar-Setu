@@ -2,7 +2,10 @@
  * voice-form.js: a voice layer for HTML forms (Hindi, Telugu, Tamil).
  * One script tag plus a JSON config. No dependencies, no build step, ES2017.
  *
- *   <script src="/widget/voice-form.js" data-server="https://server" data-config="#voice-form-config" defer></script>
+ *   <script src="https://your-frontend/widget/voice-form.js" data-server="https://your-api"
+ *           data-config="#voice-form-config" defer></script>
+ *
+ * data-server is the back-end API (backend/ in this repo); it must list the page's site in ALLOWED_ORIGINS.
  *
  * It never changes the host form's markup or validation: it sets .value and fires input/change.
  * Speech services are called by the server; no API keys ever reach the browser.

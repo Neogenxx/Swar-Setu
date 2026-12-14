@@ -1,4 +1,4 @@
-"""The demo page's JSON config and server/fields.py must describe the same form."""
+"""The demo page's JSON config (frontend/index.html) and server/fields.py must describe the same form."""
 
 from __future__ import annotations
 
@@ -11,9 +11,9 @@ from server.models import FieldSpec
 
 
 def demo_config() -> dict:
-    html = (ROOT / "demo" / "index.html").read_text(encoding="utf-8")
+    html = (ROOT.parent / "frontend" / "index.html").read_text(encoding="utf-8")
     m = re.search(r'<script type="application/json" id="voice-form-config">(.*?)</script>', html, re.S)
-    assert m, "config script not found in demo/index.html"
+    assert m, "config script not found in frontend/index.html"
     return json.loads(m.group(1))
 
 

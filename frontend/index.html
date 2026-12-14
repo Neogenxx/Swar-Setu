@@ -142,9 +142,13 @@
       elevenlabs: 'Speech: ElevenLabs, a stand-in until Bhashini API access arrives. Audio leaves India: dummy data only.',
       mock: 'Speech: recorded fixtures (offline mock).'
     };
-    fetch('/health').then(function (r) { return r.json(); }).then(function (h) {
-      document.getElementById('provider').textContent = PROVIDERS[h.provider] || '';
-    }).catch(function () {});
+    // The back-end's address comes from the widget's data-server attribute, so it is set in one place.
+    document.addEventListener('DOMContentLoaded', function () {
+      var api = document.querySelector('script[data-server]').getAttribute('data-server').replace(/\/+$/, '');
+      fetch(api + '/health').then(function (r) { return r.json(); }).then(function (h) {
+        document.getElementById('provider').textContent = PROVIDERS[h.provider] || '';
+      }).catch(function () {});
+    });
   </script>
 
   <!-- The voice layer: one script tag plus a JSON config. Aadhaar is deliberately not listed. -->
@@ -177,6 +181,8 @@
     ]
   }
   </script>
-  <script src="/widget/voice-form.js" data-server="" data-config="#voice-form-config" defer></script>
+  <!-- data-server: the back-end API. Local: http://localhost:8000. When deploying, change it to the
+       back-end's public URL (e.g. https://your-api.up.railway.app). -->
+  <script src="widget/voice-form.js" data-server="http://localhost:8000" data-config="#voice-form-config" defer></script>
 </body>
 </html>

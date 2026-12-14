@@ -1,5 +1,6 @@
 """Accuracy per language and field type, measured on real recordings.
 
+    cd backend
     python benchmark/run.py [--clips benchmark/clips] [--expected benchmark/expected.csv]
 
 expected.csv columns: clip,language,field_id,expected
