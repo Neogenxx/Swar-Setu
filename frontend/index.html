@@ -142,7 +142,7 @@
       elevenlabs: 'Speech: ElevenLabs, a stand-in until Bhashini API access arrives. Audio leaves India: dummy data only.',
       mock: 'Speech: recorded fixtures (offline mock).'
     };
-    // The back-end's address comes from the widget's data-server attribute, so it is set in one place.
+    // The back-end's address comes from the widget's data-server attribute (filled from config.js below).
     document.addEventListener('DOMContentLoaded', function () {
       var api = document.querySelector('script[data-server]').getAttribute('data-server').replace(/\/+$/, '');
       fetch(api + '/health').then(function (r) { return r.json(); }).then(function (h) {
@@ -181,8 +181,13 @@
     ]
   }
   </script>
-  <!-- data-server: the back-end API. Local: http://localhost:8000. When deploying, change it to the
-       back-end's public URL (e.g. https://your-api.up.railway.app). -->
-  <script src="widget/voice-form.js" data-server="http://localhost:8000" data-config="#voice-form-config" defer></script>
+  <!-- data-server: the back-end API. It is not written here: config.js (made by `node build.js` from the
+       BACKEND_URL setting) supplies it, and without config.js the page uses the local API. -->
+  <script src="config.js"></script>
+  <script src="widget/voice-form.js" data-server="" data-config="#voice-form-config" defer></script>
+  <script>
+    document.querySelector('script[data-server]')
+      .setAttribute('data-server', window.BACKEND_URL || 'http://localhost:8000');
+  </script>
 </body>
 </html>

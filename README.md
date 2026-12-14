@@ -59,8 +59,10 @@ The full workflow, from tapping the mic to submitting, is drawn in [doc/workflow
 The project has two parts that are deployed separately: a static **front-end** (the page and the widget, served by any static host) and a **back-end** API (FastAPI, holds the speech-service keys). The browser loads the page from the front-end and calls the back-end across origins.
 
 ```
-frontend/                 static files only: no dependencies, no build step
+frontend/                 static files only: no dependencies
   index.html              mock e-Shram page that includes the widget
+  build.js                writes config.js (the API's address) from BACKEND_URL: node build.js
+  .env.example            BACKEND_URL template; copy to frontend/.env
   widget/
     voice-form.js         the embeddable script (vanilla JS, ES2017, < 50 KB)
 
@@ -126,7 +128,20 @@ python -m http.server 5500 --directory frontend
 # open http://localhost:5500/
 ```
 
-The page finds the API through the widget's `data-server` attribute in `frontend/index.html` (`http://localhost:8000` locally). The API only accepts calls from the sites listed in `ALLOWED_ORIGINS` (the local front-end by default).
+The page finds the API through the widget's `data-server` attribute, which `frontend/index.html` fills from `config.js`. No address is written in the code: `node build.js` (in `frontend/`) writes `config.js` from the `BACKEND_URL` setting in `frontend/.env` (copy `.env.example`). Without `config.js` the page uses the local API, `http://localhost:8000`. The API only accepts calls from the sites listed in `ALLOWED_ORIGINS` (the local front-end by default).
+
+## Deploying
+
+The two parts deploy separately, and each gets the other's address as a setting, not in the code, so either can move to another host by copying its settings over.
+
+| | Back-end (e.g. Render) | Front-end (e.g. Vercel) |
+|---|---|---|
+| Root directory | `backend` | `frontend` |
+| Build command | `pip install -r requirements.txt` | `node build.js` |
+| Start / output | `uvicorn server.main:app --host 0.0.0.0 --port $PORT` | output directory `.` |
+| Settings | keys from `backend/.env`, and `ALLOWED_ORIGINS=["https://<front-end address>"]` | `BACKEND_URL=https://<back-end address>` |
+
+Run one back-end instance only: sessions are kept in memory. A free instance that sleeps when idle can be kept awake by visiting `/health` every 10 minutes (e.g. with cron-job.org).
 
 Chrome needs a secure context to use the microphone. `localhost` counts as one. On any other host, serve the page over HTTPS.
 

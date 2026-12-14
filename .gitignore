@@ -5,6 +5,9 @@
 .env.*
 !.env.example
 
+# Front-end config, written by frontend/build.js from BACKEND_URL
+frontend/config.js
+
 # Virtual environment
 .venv/
 venv/
