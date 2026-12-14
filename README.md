@@ -2,7 +2,9 @@
 
 > **Chatbots tell you how to fill the form. This fills it with you.**
 
-An embeddable script that lets someone fill an English government web form by voice, in Hindi, Telugu or Tamil. The tool reads each question aloud in the user's language, fills the real form fields from the spoken answers, and reads every answer back before submit. Speech, language detection, translation and voice output all use [Bhashini](https://bhashini.gov.in/) APIs.
+An embeddable script that lets someone fill an English government web form by voice, in Hindi, Telugu or Tamil. The tool reads each question aloud in the user's language, fills the real form fields from the spoken answers, and reads every answer back before submit.
+
+I built it for [Bhashini](https://bhashini.gov.in/)'s speech APIs. Until I get Bhashini API access, the demo runs on ElevenLabs as a stand-in speech service.
 
 Built as a portfolio project for the Digital India Bhashini Division (MeitY) internship.
 
@@ -10,7 +12,7 @@ Built as a portfolio project for the Digital India Bhashini Division (MeitY) int
 > **The demo page is a MOCK of the e-Shram registration form.** It is not a government site and submits nothing anywhere. Use dummy data only.
 
 > [!NOTE]
-> **Status: in progress. The demo will be frozen on 12 Dec 2026.** This README describes the MVP as specified. Sections marked _pending_ will be filled in as the parts are built and measured.
+> This README describes only what is built. Work that isn't built or measured yet is in [doc/future.md](doc/future.md).
 
 ---
 
@@ -26,9 +28,9 @@ Built as a portfolio project for the Digital India Bhashini Division (MeitY) int
 
 1. **One button.** A large mic button appears over the existing form. Its label cycles through Devanagari, Telugu, Tamil scripts.
 2. **Consent first.** A spoken and on-screen notice plays before the mic turns on.
-3. **Language from speech.** The user says anything. Bhashini detects the language, and the tool asks the user to confirm it out loud. If detection fails, the tool tries the browser language, then the region set by the form's owner, then buttons with each language name written in its own script.
-4. **Questions read aloud.** Each field label is spoken with Bhashini TTS.
-5. **Answers cleaned and filled.** Bhashini ASR transcribes the answer. The server turns it into a valid value (English name spelling, DD-MM-YYYY date, 10-digit phone number, 6-digit PIN code, dropdown option) and the widget writes it into the real field. If a value is invalid, the tool asks once more, then offers to skip.
+3. **Language from speech.** The user says anything. The speech service detects the language, and the tool asks the user to confirm it out loud. If detection fails, the tool tries the browser language, then the region set by the form's owner, then buttons with each language name written in its own script.
+4. **Questions read aloud.** Each question is spoken in the user's language, with a caption on screen.
+5. **Answers cleaned and filled.** The speech service transcribes the answer. The server turns it into a valid value (English name spelling, DD-MM-YYYY date, 10-digit phone number, 6-digit PIN code, dropdown option) and the widget writes it into the real field. If a value is invalid, the tool asks once more, then offers to skip.
 6. **Read-back.** Every answer is read back in the user's language. The user can say "correct" or name a field to change. Submit stays locked until they confirm.
 
 The script does not change the host form's markup or validation. Remove the script tag and the form works as before.
@@ -38,21 +40,29 @@ The script does not change the host form's markup or validation. Remove the scri
 ## Architecture
 
 ```
-Browser                          FastAPI server                     Bhashini
+Browser (front-end)              FastAPI server (back-end)          Speech service
 ┌──────────────────────┐  audio  ┌───────────────────────────┐      ┌──────────────────────┐
 │ voice-form.js        │ ──────► │ session state (in memory) │ ───► │ language detection   │
-│  mic, recording,     │         │ Bhashini client + cache   │      │ ASR                  │
-│  playback, fill      │ ◄────── │ normalisers + validation  │ ◄─── │ TTS                  │
-│  fields, read-back   │ value + │ dropdown matching         │      │ transliteration /    │
-└──────────────────────┘ prompt  └───────────────────────────┘      │ translation          │
-                          audio                                     └──────────────────────┘
+│  mic, recording,     │         │ speech client + saved     │      │ speech to text       │
+│  playback, fill      │ ◄────── │   prompt audio            │ ◄─── │ text to speech       │
+│  fields, read-back   │ value + │ normalisers + validation  │      │                      │
+└──────────────────────┘ prompt  │ dropdown matching         │      │ Bhashini, or the     │
+                          audio  └───────────────────────────┘      │ ElevenLabs stand-in  │
+                                                                    └──────────────────────┘
 ```
 
-Each turn works like this. The widget records a 16 kHz mono WAV clip and sends it to the server. The server runs ASR, then normalises and checks the value. It returns the value together with the next question as audio. The server generates the audio for every question in all three languages at startup, so each turn stays under 3 seconds.
+Each turn works like this. The widget records a 16 kHz mono WAV clip and sends it to the server. The server transcribes it, then normalises and checks the value. It returns the value together with the next question as audio.
 
-The full workflow, from tapping the mic to submitting, is drawn in [doc/workflow.md](doc/workflow.md).
+The audio for every fixed question in all three languages is generated once and saved in `backend/server/prompt_audio/`. Questions play without waiting for text-to-speech, and restarts and deploys spend no credits on them.
 
-**Bhashini keys stay on the server only.** The browser script never sees them.
+**Speech services.** `SPEECH_PROVIDER` picks one of three:
+- `bhashini`: written to the Bhashini API docs and tested with recorded responses. It hasn't been run against the live API yet.
+- `elevenlabs`: the stand-in in use now.
+- `mock`: recorded responses, for tests.
+
+The full workflow, from tapping the mic to submitting, is drawn in [doc/workflow.svg](doc/workflow.svg).
+
+**Speech-service keys stay on the server only.** The browser script never sees them.
 
 ## Repository layout
 
@@ -90,12 +100,12 @@ backend/                  the voice API (Python 3.11+)
   benchmark/              run.py, expected.csv, results/ (audio clips are not committed)
   tests/                  pytest, mirrors server/
 
-doc/                      PRD, project brief, workflow diagram
+doc/                      PRD, project brief, workflow diagram, future work
 ```
 
 ## Getting started
 
-**Requirements:** Python 3.11+. To use the live API you also need Bhashini API credentials, which you can request through the [Bhashini API docs](https://bhashini.gitbook.io/bhashini-apis/). Without credentials, run in mock mode.
+**Requirements:** Python 3.11+, and Node to run `frontend/build.js`. For live speech you need keys for a speech service: an ElevenLabs API key for the stand-in, or Bhashini credentials (request them through the [Bhashini API docs](https://bhashini.gitbook.io/bhashini-apis/)). Without keys, run in mock mode.
 
 ```bash
 python -m venv .venv
@@ -110,10 +120,15 @@ The front-end has no dependencies to install.
 Edit `backend/.env`:
 
 ```ini
+SPEECH_PROVIDER=elevenlabs   # bhashini | elevenlabs | mock
+ELEVENLABS_API_KEY=
+ELEVENLABS_VOICE_ID=
+
+# for SPEECH_PROVIDER=bhashini
 BHASHINI_USER_ID=
 BHASHINI_ULCA_API_KEY=
 BHASHINI_PIPELINE_ID=64392f96daac500b55c543cd
-BHASHINI_MOCK=0        # set to 1 to use recorded responses instead of the live API
+BHASHINI_MOCK=0              # 1 = recorded responses, whatever SPEECH_PROVIDER says
 ```
 
 Run the two parts in two terminals:
@@ -172,29 +187,15 @@ Add one script tag and a config. The config names each field, says what type it 
 </script>
 ```
 
-_Pending: the final attribute and config names will be confirmed once `voice-form.js` is built._
-
 ## Testing and benchmark
 
 ```bash
 cd backend
-pytest                       # unit tests; no network, uses fixtures
+pytest                       # unit tests; no network, uses recorded responses
 python benchmark/run.py      # accuracy per language and field type
 ```
 
-The benchmark uses real recordings, not synthetic audio. For each language there are 20 to 30 recorded answers across the field types, plus 10 first-utterance clips for language detection. The clips come from at least 3 volunteer speakers per language, who gave written consent and used dummy data. Each speaker has at least one noisy recording.
-
-### Results
-
-_Pending: not measured yet._ Every number below will come from `benchmark/run.py`, with the clip count shown beside it.
-
-| Language | Detection (first utterance) | Name | Date | Phone | PIN | Dropdown | Median turn latency |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Hindi | – | – | – | – | – | – | – |
-| Telugu | – | – | – | – | – | – | – |
-| Tamil | – | – | – | – | – | – | – |
-
-MVP targets: at least 85% correct language detection, at least 80% field accuracy after normalisation, and a median wait under 3 seconds per turn. These are goals, not results.
+`benchmark/run.py` runs recorded clips (`benchmark/clips/`, never committed) against the expected values in `benchmark/expected.csv`. It prints accuracy per language and field type, with the clip count beside every number, and names the speech service it was measured on. The recordings and results are in [doc/future.md](doc/future.md).
 
 ## Privacy and safety
 
@@ -202,20 +203,24 @@ MVP targets: at least 85% correct language detection, at least 80% field accurac
 - Audio is processed in memory and never stored. Transcripts are dropped when the session ends.
 - Logs never contain field values.
 - The mic turns on only after spoken and on-screen consent. The user can stop at any time, and the form keeps whatever was already filled.
-- If Bhashini can't be reached, the tool says so in the user's language and leaves the normal form usable.
+- If the speech service can't be reached, the tool says so in the user's language and leaves the normal form usable.
+- With the ElevenLabs stand-in, audio is processed outside India, so the demo is for dummy data only.
 - Bhashini APIs are meant for proof-of-concept use. Production use needs approval from the Bhashini team.
 
-## Scope
+## What's built
 
-| In the MVP (12 Dec 2026) | Roadmap |
-| --- | --- |
-| Mock e-Shram form, Hindi / Telugu / Tamil | Read the fields of any HTML form without a config |
-| Language detection with confirmation and fallbacks | "Voice link" for Google Forms |
-| Name, date, phone, PIN and dropdown answers | Explain scheme eligibility by voice |
-| Ask again once, then allow skip | Spoken document checklists |
-| Read-back with change-a-field | Application status checks by voice |
-| Consent, benchmark script | WhatsApp version |
-| Operator mode (if time allows) | More languages |
+- Mock e-Shram form, in Hindi, Telugu and Tamil
+- Embeddable widget: one script tag plus a JSON config
+- Spoken and on-screen consent before the mic turns on
+- Language detection with spoken confirmation, and fallbacks (browser language, the form's region, language buttons)
+- Questions read aloud from saved audio, with captions
+- Name, date, phone, PIN and dropdown answers, cleaned into valid form values
+- Ask again once, then allow skip
+- Read-back with change-a-field; submit stays locked until the user confirms
+- Benchmark script
+- Front-end and back-end deployed separately, with addresses set as settings
+
+What comes next is in [doc/future.md](doc/future.md).
 
 ## Related work
 
@@ -228,4 +233,4 @@ MVP targets: at least 85% correct language detection, at least 80% field accurac
 
 ## Acknowledgements
 
-Speech, translation and language detection are provided by [Bhashini](https://bhashini.gov.in/), Digital India Bhashini Division, MeitY. This project is independent and is not endorsed by Bhashini or MeitY.
+Built for the speech and language APIs of [Bhashini](https://bhashini.gov.in/), Digital India Bhashini Division, MeitY. The demo currently uses [ElevenLabs](https://elevenlabs.io/) as a stand-in. This project is independent and is not endorsed by Bhashini, MeitY or ElevenLabs.
