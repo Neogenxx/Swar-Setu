@@ -1,0 +1,6 @@
+{
+  "_note": "Hand-written in the documented shape. Dummy data only.",
+  "pipelineResponse": [
+    { "taskType": "asr", "output": [{ "source": "मेरा नंबर नौ आठ सात छह पांच चार तीन दो एक शून्य है" }] }
+  ]
+}

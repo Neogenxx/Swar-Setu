@@ -1,0 +1,22 @@
+{
+  "_note": "Hand-written in the documented shape. Replace with a real recorded response (keys redacted) once keys arrive.",
+  "languages": [{ "sourceLanguage": "hi", "targetLanguageList": ["hi"] }],
+  "pipelineResponseConfig": [
+    {
+      "taskType": "asr",
+      "config": [
+        {
+          "serviceId": "ai4bharat/conformer-hi-gpu--t4",
+          "modelId": "placeholder-model-id",
+          "language": { "sourceLanguage": "hi", "sourceScriptCode": "Deva" }
+        }
+      ]
+    }
+  ],
+  "pipelineInferenceAPIEndPoint": {
+    "callbackUrl": "https://dhruva-api.bhashini.gov.in/services/inference/pipeline",
+    "inferenceApiKey": { "name": "Authorization", "value": "REDACTED" },
+    "isMultilingualEnabled": true,
+    "isSyncApi": true
+  }
+}

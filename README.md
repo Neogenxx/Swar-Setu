@@ -24,7 +24,7 @@ Built as a portfolio project for the Digital India Bhashini Division (MeitY) int
 
 ## How it works
 
-1. **One button.** A large mic button appears over the existing form. Its label cycles through Devanagari, Telugu, Tamil and Latin scripts.
+1. **One button.** A large mic button appears over the existing form. Its label cycles through Devanagari, Telugu, Tamil scripts.
 2. **Consent first.** A spoken and on-screen notice plays before the mic turns on.
 3. **Language from speech.** The user says anything. Bhashini detects the language, and the tool asks the user to confirm it out loud. If detection fails, the tool tries the browser language, then the region set by the form's owner, then buttons with each language name written in its own script.
 4. **Questions read aloud.** Each field label is spoken with Bhashini TTS.

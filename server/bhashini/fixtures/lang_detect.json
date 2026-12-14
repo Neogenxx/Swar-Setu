@@ -1,0 +1,11 @@
+{
+  "_note": "Hand-written guess at the shape. Replace with the real response logged on the first live call.",
+  "pipelineResponse": [
+    {
+      "taskType": "audio-lang-detection",
+      "output": [
+        { "langPrediction": [{ "langCode": "hi", "langScore": 0.97 }] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+[project]
+name = "voice-form"
+version = "0.1.0"
+description = "Voice layer for Indian government forms, built on Bhashini"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "--import-mode=importlib -q"

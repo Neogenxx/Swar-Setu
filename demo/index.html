@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MOCK e-Shram registration (demo, not a government site)</title>
+  <style>
+    :root { --ink: #1b1f24; --muted: #555d66; --line: #c9ced4; --accent: #0b5cad; --warn: #8a1c1c; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.5 system-ui, "Noto Sans", sans-serif; color: var(--ink); background: #f3f5f7; }
+    .mock-banner { background: var(--warn); color: #fff; padding: 10px 16px; font-weight: 600; text-align: center; }
+    header { background: #fff; border-bottom: 1px solid var(--line); padding: 14px 16px; }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+    main { max-width: 720px; margin: 20px auto 120px; padding: 0 16px; }
+    form { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+    fieldset { border: 0; padding: 0; margin: 0 0 8px; }
+    legend { font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
+    .row { margin-bottom: 14px; }
+    label { display: block; font-weight: 600; margin-bottom: 4px; }
+    .hint { color: var(--muted); font-size: .85rem; font-weight: 400; }
+    input, select { width: 100%; min-height: 44px; padding: 8px 10px; font: inherit; border: 1px solid #8a939c; border-radius: 6px; background: #fff; }
+    input:focus, select:focus { outline: 3px solid #9cc3ee; border-color: var(--accent); }
+    button[type=submit] { min-height: 48px; padding: 0 24px; font: inherit; font-weight: 700; color: #fff; background: var(--accent); border: 0; border-radius: 6px; cursor: pointer; }
+    #result { margin-top: 12px; font-weight: 600; }
+    @media (min-width: 640px) { .two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } }
+  </style>
+</head>
+<body>
+  <div class="mock-banner" role="note">MOCK: not a government website. Nothing is submitted anywhere. Use dummy data only.</div>
+  <header>
+    <h1>e-Shram registration (mock for a demo)</h1>
+    <p>A copy of the form's fields for testing a voice layer. Not affiliated with MoLE, NIC or the e-Shram portal.</p>
+    <p id="provider" class="hint"></p>
+  </header>
+
+  <main>
+    <form id="eshram-form" novalidate>
+      <fieldset>
+        <legend>Personal details</legend>
+        <div class="row">
+          <label for="full_name">Full name (as in Aadhaar)</label>
+          <input id="full_name" name="full_name" autocomplete="off" required>
+        </div>
+        <div class="two">
+          <div class="row">
+            <label for="dob">Date of birth <span class="hint">DD-MM-YYYY</span></label>
+            <input id="dob" name="dob" placeholder="DD-MM-YYYY" pattern="\d{2}-\d{2}-\d{4}" inputmode="numeric" required>
+          </div>
+          <div class="row">
+            <label for="gender">Gender</label>
+            <select id="gender" name="gender" required>
+              <option value="">Select</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Transgender</option>
+            </select>
+          </div>
+        </div>
+        <div class="two">
+          <div class="row">
+            <label for="mobile">Mobile number</label>
+            <input id="mobile" name="mobile" inputmode="numeric" pattern="[6-9]\d{9}" maxlength="10" required>
+          </div>
+          <div class="row">
+            <label for="aadhaar">Aadhaar number <span class="hint">operator types; never spoken</span></label>
+            <input id="aadhaar" name="aadhaar" type="password" inputmode="numeric" pattern="\d{12}" maxlength="12" autocomplete="off" required>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Address</legend>
+        <div class="two">
+          <div class="row">
+            <label for="state">State</label>
+            <select id="state" name="state" required>
+              <option value="">Select</option>
+              <option>Andaman and Nicobar Islands</option><option>Andhra Pradesh</option><option>Arunachal Pradesh</option>
+              <option>Assam</option><option>Bihar</option><option>Chandigarh</option><option>Chhattisgarh</option>
+              <option>Dadra and Nagar Haveli and Daman and Diu</option><option>Delhi</option><option>Goa</option>
+              <option>Gujarat</option><option>Haryana</option><option>Himachal Pradesh</option><option>Jammu and Kashmir</option>
+              <option>Jharkhand</option><option>Karnataka</option><option>Kerala</option><option>Ladakh</option>
+              <option>Lakshadweep</option><option>Madhya Pradesh</option><option>Maharashtra</option><option>Manipur</option>
+              <option>Meghalaya</option><option>Mizoram</option><option>Nagaland</option><option>Odisha</option>
+              <option>Puducherry</option><option>Punjab</option><option>Rajasthan</option><option>Sikkim</option>
+              <option>Tamil Nadu</option><option>Telangana</option><option>Tripura</option><option>Uttar Pradesh</option>
+              <option>Uttarakhand</option><option>West Bengal</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="district">District</label>
+            <input id="district" name="district" autocomplete="off" required>
+          </div>
+        </div>
+        <div class="row">
+          <label for="pin">PIN code</label>
+          <input id="pin" name="pin" inputmode="numeric" pattern="[1-9]\d{5}" maxlength="6" required>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Work and bank</legend>
+        <div class="two">
+          <div class="row">
+            <label for="occupation">Occupation</label>
+            <select id="occupation" name="occupation" required>
+              <option value="">Select</option>
+              <option>Construction worker</option><option>Agricultural labourer</option><option>Domestic worker</option>
+              <option>Street vendor</option><option>Driver</option><option>Tailor</option><option>Other</option>
+            </select>
+          </div>
+          <div class="row">
+            <label for="education">Education</label>
+            <select id="education" name="education" required>
+              <option value="">Select</option>
+              <option>No formal education</option><option>Up to 5th</option><option>Up to 8th</option>
+              <option>10th pass</option><option>12th pass</option><option>Graduate</option><option>Post graduate</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <label for="bank_holder">Bank account holder name</label>
+          <input id="bank_holder" name="bank_holder" autocomplete="off" required>
+        </div>
+      </fieldset>
+
+      <button type="submit">Submit (mock)</button>
+      <div id="result" role="status" aria-live="polite"></div>
+    </form>
+  </main>
+
+  <script>
+    // The page's own handler: a mock, so nothing leaves the browser.
+    document.getElementById('eshram-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      document.getElementById('result').textContent = 'Mock form: nothing was submitted.';
+    });
+    // Say honestly which speech service is answering.
+    var PROVIDERS = {
+      bhashini: 'Speech: Bhashini.',
+      elevenlabs: 'Speech: ElevenLabs, a stand-in until Bhashini API access arrives. Audio leaves India: dummy data only.',
+      mock: 'Speech: recorded fixtures (offline mock).'
+    };
+    fetch('/health').then(function (r) { return r.json(); }).then(function (h) {
+      document.getElementById('provider').textContent = PROVIDERS[h.provider] || '';
+    }).catch(function () {});
+  </script>
+
+  <!-- The voice layer: one script tag plus a JSON config. Aadhaar is deliberately not listed. -->
+  <script type="application/json" id="voice-form-config">
+  {
+    "region": "hi",
+    "languages": ["hi", "te", "ta"],
+    "fields": [
+      { "selector": "#full_name",   "type": "name",     "label": "Full name (as in Aadhaar)" },
+      { "selector": "#dob",         "type": "date",     "label": "Date of birth" },
+      { "selector": "#gender",      "type": "dropdown", "label": "Gender",
+        "options": ["Male", "Female", "Transgender"] },
+      { "selector": "#mobile",      "type": "phone",    "label": "Mobile number" },
+      { "selector": "#state",       "type": "dropdown", "label": "State",
+        "options": ["Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam", "Bihar",
+                    "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi", "Goa",
+                    "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir", "Jharkhand", "Karnataka",
+                    "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh", "Maharashtra", "Manipur", "Meghalaya",
+                    "Mizoram", "Nagaland", "Odisha", "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu",
+                    "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"] },
+      { "selector": "#district",    "type": "text",     "label": "District" },
+      { "selector": "#pin",         "type": "pin",      "label": "PIN code" },
+      { "selector": "#occupation",  "type": "dropdown", "label": "Occupation",
+        "options": ["Construction worker", "Agricultural labourer", "Domestic worker", "Street vendor",
+                    "Driver", "Tailor", "Other"] },
+      { "selector": "#education",   "type": "dropdown", "label": "Education",
+        "options": ["No formal education", "Up to 5th", "Up to 8th", "10th pass", "12th pass",
+                    "Graduate", "Post graduate"] },
+      { "selector": "#bank_holder", "type": "name",     "label": "Bank account holder name" }
+    ]
+  }
+  </script>
+  <script src="/widget/voice-form.js" data-server="" data-config="#voice-form-config" defer></script>
+</body>
+</html>

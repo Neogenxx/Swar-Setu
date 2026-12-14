@@ -1,0 +1,6 @@
+{
+  "_note": "Hand-written in the documented shape. Dummy data only.",
+  "pipelineResponse": [
+    { "taskType": "asr", "output": [{ "source": "తొమ్మిది ఎనిమిది ఏడు ఆరు ఐదు నాలుగు మూడు రెండు ఒకటి సున్నా" }] }
+  ]
+}
