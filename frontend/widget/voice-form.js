@@ -17,6 +17,8 @@
   if (!me) return;
   var SERVER = (me.getAttribute('data-server') || '').replace(/\/+$/, '');
   var CONFIG_SEL = me.getAttribute('data-config') || '#voice-form-config';
+  // The icon sits next to this script, so it loads from wherever the widget is embedded.
+  var MIC_ICON = new URL('mic.png', me.src).href;
 
   var VAD_RMS = 0.015;        // speech energy threshold
   var END_SILENCE_MS = 1200;  // stop after this much silence once speech was heard
@@ -77,6 +79,7 @@
     '*{box-sizing:border-box;font-family:system-ui,"Noto Sans","Noto Sans Devanagari","Noto Sans Telugu","Noto Sans Tamil",sans-serif}' +
     '.mic{position:fixed;right:16px;bottom:16px;z-index:2147483646;min-width:88px;min-height:88px;padding:12px 20px;border:0;border-radius:44px;' +
     'background:#0b5cad;color:#fff;font-size:20px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3);display:flex;align-items:center;gap:10px}' +
+    '.mic-icon{width:24px;height:24px;flex:none}' +
     '.mic:focus-visible{outline:4px solid #ffbf47;outline-offset:2px}' +
     '.mic.listening{background:#b3261e;animation:pulse 1.2s infinite}' +
     '@keyframes pulse{50%{box-shadow:0 0 0 12px rgba(179,38,30,.25)}}' +
@@ -107,7 +110,7 @@
       '  <ul class="summary" hidden></ul>' +
       '  <div class="choices"></div>' +
       '</div>' +
-      '<button type="button" class="mic" aria-label="Fill this form by voice"><span aria-hidden="true">🎤</span><span class="mic-label"></span></button>';
+      '<button type="button" class="mic" aria-label="Fill this form by voice"><img class="mic-icon" src="' + MIC_ICON + '" alt=""><span class="mic-label"></span></button>';
     document.body.appendChild(host);
     ['panel', 'status', 'caption', 'summary', 'choices', 'mic', 'stop'].forEach(function (k) {
       dom[k] = root.querySelector('.' + k);
